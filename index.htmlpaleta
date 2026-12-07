@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surprise Me! Palettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, for girls who love coloring
+   IDEA: a box of colored pencils that opens to reveal a palette
+   PICTURE: 10 big circles (like the ones in the book) that fill on tap
+   COLOUR and TYPE: pink-cream paper, plum ink, fuchsia accent; Baloo 2
+   LAYOUT: one centered column, big button under the circles */
+:root{color-scheme:light dark;--bg:light-dark(#fff4ef,#221626);--ink:light-dark(#3b1f3f,#fbe9f2);--soft:light-dark(#8a6a8c,#c9a9c9);--card:light-dark(#ffffff,#2f2033);--acc:#e8327c;--line:light-dark(#3b1f3f,#fbe9f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{width:100%;max-width:560px;padding:clamp(24px,6vw,48px) 18px 32px;text-align:center}
+h1{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{margin:0 0 22px;color:var(--soft);font-size:17px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:26px 18px 22px;box-shadow:6px 7px 0 var(--line)}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,2.5vw,14px);max-width:420px;margin:0 auto}
+.dot{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid var(--line);background:transparent;transition:background .35s,transform .35s;position:relative}
+.dot.empty{background:repeating-linear-gradient(45deg,transparent 0 6px,light-dark(#f1dde8,#3c2a40) 6px 9px)}
+.dot.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.name{font-size:clamp(26px,7vw,34px);font-weight:800;margin:18px 0 2px;min-height:1.2em;line-height:1.1}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:6px 10px;margin-top:12px;font-size:14px;color:var(--soft)}
+.cols span{display:flex;align-items:center;gap:6px;justify-content:flex-start;white-space:nowrap}
+.cols i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+.hint{color:var(--soft);margin:14px 0 0;font-size:15px}
+button{font:inherit;cursor:pointer}
+.go{margin-top:26px;width:100%;min-height:64px;border:3px solid var(--line);border-radius:999px;background:var(--acc);color:#fff;font-size:26px;font-weight:800;box-shadow:0 6px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+.go:focus-visible,.alt:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.go:disabled{opacity:.85}
+.row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.alt{min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:16px;font-weight:700}
+.alt[hidden]{display:none}
+footer{color:var(--soft);font-size:14px;padding:8px 18px 28px;text-align:center}
+</style>
+<main>
+  <h1>Which colors will you get today?</h1>
+  <p class="sub">Tap the button and let luck pick your palette.</p>
+  <section class="card" aria-live="polite">
+    <div class="dots" id="dots"></div>
+    <div class="name" id="name">✦ ✦ ✦</div>
+    <div class="cols" id="cols"></div>
+    <p class="hint" id="hint">Find these colors, fill in the little circles on your page, and start coloring!</p>
+  </section>
+  <button class="go" id="go">Surprise me!</button>
+  <div class="row">
+    <button class="alt" id="back" hidden>← Previous</button>
+  </div>
+</main>
+<footer>There are no rules: if you don't have a color, use the closest one you have.</footer>
+
+<script>
+{
+const P=[
+["Strawberry Ice Cream",[["#e8327c","strawberry"],["#f7a8c4","bubblegum pink"],["#fde2e4","pale pink"],["#fff1c1","vanilla"],["#ffe08a","cream yellow"],["#c98b5a","cookie"],["#7a4a2a","chocolate"],["#a8e6cf","mint"],["#ffffff","white"],["#d62828","cherry"]]],
+["Under the Sea",[["#023e8a","navy blue"],["#0077b6","blue"],["#0096c7","medium blue"],["#48cae4","turquoise"],["#90e0ef","sky blue"],["#f4a261","coral"],["#e76f51","coral orange"],["#e9c46a","sand"],["#2a9d8f","seaweed green"],["#ffd6e0","seashell pink"]]],
+["Beach Sunset",[["#6c3483","purple"],["#c0392b","red"],["#ff7b54","orange"],["#ffb26b","peach"],["#ffd56f","yellow"],["#fff3c4","light sand"],["#e9c46a","sand"],["#939b62","olive green"],["#264653","dark blue"],["#4ea8de","ocean blue"]]],
+["Enchanted Forest",[["#1b4332","dark green"],["#2d6a4f","forest green"],["#52b788","leaf green"],["#b7e4c7","mint green"],["#7f5539","brown"],["#b08968","light brown"],["#e9c46a","gold"],["#9d4edd","fairy purple"],["#f4a3b4","flower pink"],["#fefae0","cream"]]],
+["Unicorn",[["#cdb4db","lilac"],["#9d79bc","light purple"],["#ffc8dd","pink"],["#ff8fab","hot pink"],["#bde0fe","sky blue"],["#a2d2ff","light blue"],["#fff3b0","pastel yellow"],["#b9fbc0","pastel green"],["#ffd6a5","peach"],["#ffffff","white"]]],
+["Tropical Fruits",[["#ff006e","fuchsia"],["#ff5d8f","guava pink"],["#ffbe0b","mango"],["#fb5607","orange"],["#ffe66d","pineapple"],["#8ac926","lime green"],["#38b000","green"],["#3a86ff","blue"],["#8338ec","purple"],["#7f4f24","coconut brown"]]],
+["Starry Night",[["#10002b","midnight blue"],["#240046","midnight purple"],["#3c096c","dark purple"],["#7b2cbf","violet"],["#c77dff","lavender"],["#e0aaff","light lilac"],["#ffd60a","star yellow"],["#ffee99","pale yellow"],["#4361ee","blue"],["#ffffff","white"]]],
+["Flower Garden",[["#e63946","red"],["#f4a3b4","pink"],["#ff70a6","hot pink"],["#ffb703","yellow"],["#fb8500","orange"],["#8338ec","purple"],["#c77dff","lilac"],["#2a9d8f","green"],["#80b918","stem green"],["#8ecae6","sky blue"]]],
+["Autumn",[["#6a040f","wine"],["#9c2c13","brick red"],["#d4622a","orange"],["#f28f3b","pumpkin"],["#e9a23b","mustard"],["#f6d55c","leaf yellow"],["#6b4226","brown"],["#a47148","light brown"],["#a3b18a","sage green"],["#588157","green"]]],
+["Classic Rainbow",[["#d00000","red"],["#f77f00","orange"],["#fcbf49","yellow"],["#80b918","light green"],["#2a9d8f","green"],["#48cae4","sky blue"],["#4361ee","blue"],["#3a0ca3","indigo"],["#7209b7","purple"],["#f72585","pink"]]],
+["Cotton Candy",[["#ffafcc","pink"],["#ffc8dd","light pink"],["#cdb4db","lilac"],["#bdb2ff","lavender"],["#a0e7e5","aquamarine"],["#a2d2ff","sky blue"],["#b4f8c8","mint green"],["#fbe7c6","cream"],["#fdffb6","yellow"],["#ffadad","salmon"]]],
+["Jungle",[["#081c15","night green"],["#1b4332","jungle green"],["#40916c","green"],["#74c69d","light green"],["#d8f3dc","pale green"],["#ff9f1c","toucan orange"],["#ffe66d","yellow"],["#e63946","macaw red"],["#0077b6","macaw blue"],["#7f5539","tree-trunk brown"]]],
+["Winter",[["#ffffff","white"],["#caf0f8","ice"],["#ade8f4","pale blue"],["#90e0ef","sky blue"],["#48cae4","ice blue"],["#5e60ce","blue violet"],["#3a0ca3","midnight blue"],["#adb5bd","gray"],["#d00000","scarf red"],["#2d6a4f","pine green"]]],
+["Spring",[["#ffd6e0","pink"],["#ff8fab","hot pink"],["#fff3b0","yellow"],["#ffd60a","sunny yellow"],["#c1fba4","sprout green"],["#70e000","green"],["#7bdff2","sky blue"],["#b388eb","lilac"],["#ffb4a2","peach"],["#ffffff","white"]]],
+["Galaxy",[["#03071e","space black"],["#240046","midnight purple"],["#5a189a","purple"],["#9d4edd","violet"],["#ff4d6d","neon pink"],["#ff99c8","light pink"],["#4cc9f0","electric blue"],["#4361ee","blue"],["#ffd60a","yellow"],["#f8f9fa","white"]]],
+["Mermaid",[["#073b4c","deep blue"],["#118ab2","blue"],["#2ec4b6","turquoise"],["#cbf3f0","aquamarine"],["#06d6a0","sea green"],["#9b5de5","purple"],["#f15bb5","pink"],["#ffafcc","light pink"],["#fee440","gold"],["#fff1e6","pearl"]]],
+["Hot Cocoa",[["#2b1810","dark coffee"],["#4a2c2a","dark brown"],["#8d5b4c","brown"],["#b08968","mocha"],["#d4a373","cinnamon"],["#e6ccb2","beige"],["#faedcd","cream"],["#ffffff","white"],["#e9edc9","pale green"],["#ccd5ae","sage green"]]],
+["Superhero Girl",[["#9d0208","dark red"],["#d00000","red"],["#ffba08","yellow"],["#faa307","gold"],["#03071e","black"],["#6c757d","gray"],["#023e8a","dark blue"],["#3f88c5","blue"],["#ffffff","white"],["#ffcad4","pink"]]],
+["Picnic",[["#e63946","red"],["#ffb3c1","pink"],["#f1faee","white"],["#a8dadc","sky blue"],["#457b9d","blue"],["#606c38","grass green"],["#a7c957","light green"],["#dda15e","bread"],["#bc6c25","brown"],["#ffd166","yellow"]]],
+["Lavender & Honey",[["#4a306d","dark purple"],["#7b5ea7","purple"],["#b8a1d9","lavender"],["#e2d4f0","pale lilac"],["#f6bd60","honey"],["#f7a072","peach"],["#f7ede2","cream"],["#84a59d","gray green"],["#52796f","green"],["#f5cac3","pink"]]],
+["Volcano",[["#03071e","black"],["#370617","wine red"],["#6a040f","maroon"],["#9d0208","red"],["#dc2f02","fire red"],["#e85d04","orange"],["#faa307","yellow"],["#ffba08","lava yellow"],["#3d3d3d","stone gray"],["#8d99ae","ash gray"]]],
+["Butterfly",[["#240046","dark purple"],["#9d4edd","violet"],["#e0aaff","lilac"],["#ff6d00","bright orange"],["#ff9e00","orange"],["#ffd60a","yellow"],["#00b4d8","blue"],["#80ffdb","aquamarine"],["#1a1a1a","black"],["#ffffff","white"]]],
+["Birthday Cake",[["#ffc6ff","pink"],["#ff8fab","hot pink"],["#bdb2ff","lilac"],["#a0c4ff","blue"],["#9bf6ff","sky blue"],["#caffbf","green"],["#fdffb6","yellow"],["#ffd6a5","peach"],["#ffadad","salmon"],["#8d5b4c","chocolate"]]],
+["Desert",[["#fefae0","light sand"],["#e9c46a","sand"],["#f4a261","orange"],["#e76f51","terracotta"],["#9c2c13","earth red"],["#7f5539","brown"],["#264653","dark green"],["#2a9d8f","cactus green"],["#ff70a6","flower pink"],["#8ecae6","sky"]]],
+["Neon",[["#ff00a8","neon pink"],["#f72585","fuchsia"],["#ff6d00","neon orange"],["#fee440","yellow"],["#00f5d4","neon green"],["#70e000","lime"],["#00bbf9","blue"],["#4361ee","electric blue"],["#9b5de5","purple"],["#111111","black"]]],
+["Farm",[["#bc4749","barn red"],["#f2e8cf","cream"],["#a7c957","green"],["#6a994e","grass green"],["#386641","dark green"],["#f9c74f","hay yellow"],["#f8961e","orange"],["#7f5539","brown"],["#ffb3c6","piggy pink"],["#8ecae6","sky"]]],
+["Summer Sky",[["#4cc9f0","sky blue"],["#90e0ef","sky blue"],["#0077b6","blue"],["#ffffff","cloud white"],["#ffd166","sunshine"],["#ff9f1c","orange"],["#06d6a0","green"],["#80b918","grass green"],["#ef476f","pink"],["#ffb4a2","peach"]]],
+["Forest Princess",[["#344e41","dark green"],["#588157","green"],["#a3b18a","sage green"],["#dad7cd","pearl gray"],["#e5989b","dusty pink"],["#ffcad4","light pink"],["#6d597a","purple"],["#b5838d","mauve"],["#d4a373","gold"],["#7f5539","brown"]]]
+];
+const $=id=>document.getElementById(id);
+const dots=$("dots"),name=$("name"),cols=$("cols"),go=$("go"),back=$("back"),hint=$("hint");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let hist=[],cur=-1;
+dots.innerHTML=Array.from({length:10},()=>'<div class="dot empty"></div>').join("");
+const D=[...dots.children];
+function paint(i,final){
+  const [n,c]=P[i];
+  D.forEach((d,k)=>{d.classList.remove("empty");d.style.background=c[k][0];if(final){d.classList.remove("pop");void d.offsetWidth;d.classList.add("pop")}});
+  name.textContent=final?n:"…";
+  cols.innerHTML="";
+  if(final)c.forEach(([h,t])=>{const s=document.createElement("span");const b=document.createElement("i");b.style.background=h;s.append(b,document.createTextNode(t));cols.append(s)});
+}
+function pick(){
+  let i;do{i=Math.floor(Math.random()*P.length)}while(P.length>1&&i===cur);
+  return i;
+}
+function show(i){
+  if(cur>=0)hist.push(cur);
+  cur=i;back.hidden=!hist.length;
+  go.textContent="Again!";
+}
+go.addEventListener("click",()=>{
+  const target=pick();
+  if(reduce){paint(target,true);show(target);return}
+  go.disabled=true;let n=0;const steps=12;
+  const tick=()=>{
+    if(n<steps){paint(Math.floor(Math.random()*P.length),false);n++;setTimeout(tick,60+n*14)}
+    else{paint(target,true);show(target);go.disabled=false}
+  };
+  tick();
+});
+back.addEventListener("click",()=>{
+  if(!hist.length)return;
+  cur=hist.pop();paint(cur,true);back.hidden=!hist.length;
+});
+}
+</script>
+</body>
+</html>
